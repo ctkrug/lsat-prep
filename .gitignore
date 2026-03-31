@@ -1,0 +1,6 @@
+node_modules/
+data/questions.json
+data/sessions.json
+data/notes.json
+uploads/
+*.pdf

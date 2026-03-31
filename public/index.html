@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LSAT Prep</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <nav class="topnav">
+    <div class="nav-brand">LSAT Prep</div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="drill">Practice</button>
+      <button class="nav-btn" data-view="analytics">Analytics</button>
+      <button class="nav-btn" data-view="guide">Study Guide</button>
+    </div>
+    <button class="nav-manage-btn" data-view="manage" title="Manage question bank">⚙</button>
+  </nav>
+
+  <!-- ── DASHBOARD ── -->
+  <section id="view-dashboard" class="view active">
+    <div class="container">
+
+      <div class="welcome-bar" id="welcome-bar"></div>
+
+      <div class="stat-chips" id="stat-chips"></div>
+
+      <div class="home-grid">
+        <div class="card practice-card">
+          <h3>Start Practicing</h3>
+          <div class="practice-modes">
+            <button class="mode-btn" onclick="quickStart('LR','untimed')">
+              <span class="mode-icon">📚</span>
+              <span class="mode-title">LR Drill</span>
+              <span class="mode-sub">Untimed · All types</span>
+            </button>
+            <button class="mode-btn" onclick="quickStart('RC','untimed')">
+              <span class="mode-icon">📖</span>
+              <span class="mode-title">RC Drill</span>
+              <span class="mode-sub">Untimed · All types</span>
+            </button>
+            <button class="mode-btn mode-btn--timed" onclick="quickStart('LR','timed')">
+              <span class="mode-icon">⏱</span>
+              <span class="mode-title">Timed LR Section</span>
+              <span class="mode-sub">35 min · 25 questions</span>
+            </button>
+            <button class="mode-btn mode-btn--timed" onclick="quickStart('RC','timed')">
+              <span class="mode-icon">⏱</span>
+              <span class="mode-title">Timed RC Section</span>
+              <span class="mode-sub">35 min · 27 questions</span>
+            </button>
+          </div>
+          <button class="btn-link" onclick="showView('drill')">Custom session →</button>
+        </div>
+
+        <div class="card">
+          <h3>Priority Drill</h3>
+          <p class="muted" id="priority-empty">Complete a few sessions to see your weakest question types here.</p>
+          <div id="priority-list"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h3>Recent Sessions</h3>
+        <div id="recent-sessions"><p class="muted">No sessions yet. Start practicing above.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── PRACTICE ── -->
+  <section id="view-drill" class="view">
+
+    <!-- Setup -->
+    <div id="drill-setup" class="container" style="max-width:640px">
+      <div class="card" style="margin-top:1.5rem">
+        <h2>Custom Practice Session</h2>
+
+        <div class="form-group">
+          <label>Mode</label>
+          <div class="radio-group">
+            <label><input type="radio" name="drill-mode" value="untimed" checked> Untimed</label>
+            <label><input type="radio" name="drill-mode" value="timed"> Timed (35 min)</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Section</label>
+          <div class="radio-group">
+            <label><input type="radio" name="drill-section" value="LR" checked> Logical Reasoning</label>
+            <label><input type="radio" name="drill-section" value="RC"> Reading Comprehension</label>
+            <label><input type="radio" name="drill-section" value="both"> Both</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Question Types <span class="muted">(leave all unchecked = all types)</span></label>
+          <div id="type-checkboxes" class="checkbox-grid"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Number of Questions</label>
+          <input type="number" id="drill-count" value="10" min="1" max="200" class="input-sm">
+        </div>
+
+        <button class="btn-primary btn-lg" onclick="startDrill()">Start Session</button>
+        <div id="setup-error" class="error-msg hidden"></div>
+      </div>
+    </div>
+
+    <!-- Active question -->
+    <div id="drill-active" class="hidden">
+      <div class="drill-header">
+        <div class="drill-info">
+          <span id="drill-progress-label">Question 1 / 10</span>
+          <span id="drill-type-badge" class="type-badge"></span>
+        </div>
+        <div id="drill-timer" class="timer hidden"><span id="timer-display">35:00</span></div>
+        <button class="btn-flag" id="flag-btn" onclick="toggleFlag()" title="Flag for review">⭐</button>
+      </div>
+
+      <div class="drill-body">
+        <div class="question-panel">
+          <div id="drill-stimulus" class="stimulus"></div>
+          <div id="drill-stem" class="stem"></div>
+          <div id="drill-choices" class="choices"></div>
+
+          <div class="drill-controls">
+            <button class="btn-primary" id="submit-btn" onclick="submitAnswer()">Submit Answer</button>
+            <button class="btn-secondary hidden" id="next-btn" onclick="nextQuestion()">Next →</button>
+            <button class="btn-secondary hidden" id="end-btn" onclick="endDrill()">Finish Session</button>
+          </div>
+
+          <div id="answer-reveal" class="answer-reveal hidden">
+            <div id="reveal-verdict" class="verdict"></div>
+            <div id="reveal-explanation" class="explanation"></div>
+            <div class="note-section">
+              <textarea id="note-input" class="note-textarea" placeholder="Notes on this question…"></textarea>
+              <button class="btn-sm" onclick="saveNote()">Save Note</button>
+            </div>
+            <button class="btn-link" id="guide-link" onclick="">See strategy →</button>
+          </div>
+        </div>
+
+        <div id="question-navigator" class="question-navigator hidden">
+          <div class="nav-title">Questions</div>
+          <div id="nav-grid" class="nav-grid"></div>
+          <div class="nav-legend">
+            <span class="legend-item answered">Answered</span>
+            <span class="legend-item flagged">Flagged</span>
+            <span class="legend-item current">Current</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="drill-results" class="hidden container" style="max-width:680px">
+      <div class="card" style="margin-top:1.5rem">
+        <h2>Session Complete</h2>
+        <div id="results-summary"></div>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem">
+          <button class="btn-primary" onclick="showView('drill')">Practice Again</button>
+          <button class="btn-secondary" onclick="showView('analytics')">View Analytics</button>
+          <button class="btn-secondary" onclick="showView('dashboard')">Dashboard</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ANALYTICS ── -->
+  <section id="view-analytics" class="view">
+    <div class="container">
+      <div class="stat-chips" id="analytics-chips"></div>
+      <div class="analytics-grid">
+        <div class="card">
+          <h3>Accuracy by Question Type</h3>
+          <canvas id="accuracy-chart" height="300"></canvas>
+        </div>
+        <div class="card">
+          <h3>Avg Time per Question (seconds)</h3>
+          <canvas id="time-chart" height="300"></canvas>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h3>Session History</h3>
+        <div id="session-history"><p class="muted">No sessions yet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STUDY GUIDE ── -->
+  <section id="view-guide" class="view">
+    <div class="container">
+      <div class="guide-header">
+        <h2>Question Type Strategy Guide</h2>
+        <div class="guide-tabs">
+          <button class="tab-btn active" onclick="showGuideTab('LR', event)">Logical Reasoning (16 types)</button>
+          <button class="tab-btn" onclick="showGuideTab('RC', event)">Reading Comprehension (7 types)</button>
+        </div>
+      </div>
+      <div id="guide-LR" class="guide-section"></div>
+      <div id="guide-RC" class="guide-section hidden"></div>
+    </div>
+  </section>
+
+  <!-- ── MANAGE (gear icon) ── -->
+  <section id="view-manage" class="view">
+    <div class="container" style="max-width:780px">
+
+      <div class="manage-tabs">
+        <button class="tab-btn active" onclick="showManageTab('bank', event)">Question Bank</button>
+        <button class="tab-btn" onclick="showManageTab('add', event)">Add / Edit</button>
+        <button class="tab-btn" onclick="showManageTab('import', event)">Import</button>
+      </div>
+
+      <!-- Bank -->
+      <div id="manage-tab-bank">
+        <div class="card" style="margin-top:1rem">
+          <div class="card-header-row">
+            <h3>Question Bank (<span id="bank-count">0</span> questions)</h3>
+            <input type="text" id="bank-search" placeholder="Search…" oninput="renderBank()" class="input-sm">
+          </div>
+          <div id="question-bank"></div>
+        </div>
+      </div>
+
+      <!-- Add/Edit form -->
+      <div id="manage-tab-add" class="hidden">
+        <div class="card" style="margin-top:1rem">
+          <h3 id="add-form-title">Add Question</h3>
+          <form id="add-question-form" onsubmit="submitQuestion(event)">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Section *</label>
+                <select id="q-section" required onchange="updateTypeOptions(); togglePassageField()">
+                  <option value="LR">Logical Reasoning</option>
+                  <option value="RC">Reading Comprehension</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Question Type *</label>
+                <select id="q-type" required></select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Source</label>
+                <input type="text" id="q-source" placeholder="PrepTest 72">
+              </div>
+              <div class="form-group">
+                <label>Section #</label>
+                <input type="number" id="q-section-num" min="1" max="5" placeholder="1">
+              </div>
+              <div class="form-group">
+                <label>Question #</label>
+                <input type="number" id="q-num" min="1" placeholder="14">
+              </div>
+            </div>
+
+            <div class="form-group" id="passage-group" style="display:none">
+              <label>Passage ID (RC — groups questions to same passage)</label>
+              <input type="text" id="q-passage-id" placeholder="pt72-rc-p1">
+            </div>
+
+            <div class="form-group">
+              <label>Stimulus *</label>
+              <textarea id="q-stimulus" rows="5" required placeholder="Paste the stimulus / passage text…"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Question Stem *</label>
+              <textarea id="q-stem" rows="2" required placeholder="Which one of the following…"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Answer Choices *</label>
+              <div class="choices-input">
+                <div class="choice-row"><span class="choice-label">A</span><textarea id="q-a" rows="2" required></textarea></div>
+                <div class="choice-row"><span class="choice-label">B</span><textarea id="q-b" rows="2" required></textarea></div>
+                <div class="choice-row"><span class="choice-label">C</span><textarea id="q-c" rows="2" required></textarea></div>
+                <div class="choice-row"><span class="choice-label">D</span><textarea id="q-d" rows="2" required></textarea></div>
+                <div class="choice-row"><span class="choice-label">E</span><textarea id="q-e" rows="2" required></textarea></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Correct Answer *</label>
+              <div class="radio-group horizontal">
+                <label><input type="radio" name="q-correct" value="A" required> A</label>
+                <label><input type="radio" name="q-correct" value="B"> B</label>
+                <label><input type="radio" name="q-correct" value="C"> C</label>
+                <label><input type="radio" name="q-correct" value="D"> D</label>
+                <label><input type="radio" name="q-correct" value="E"> E</label>
+              </div>
+            </div>
+
+            <input type="hidden" id="q-edit-id">
+            <div class="form-actions">
+              <button type="submit" class="btn-primary btn-lg" id="add-submit-btn">Add Question</button>
+              <button type="button" class="btn-secondary hidden" id="cancel-edit-btn" onclick="cancelEdit()">Cancel</button>
+              <span id="add-status" class="status-msg"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Import -->
+      <div id="manage-tab-import" class="hidden">
+        <div class="card" style="margin-top:1rem">
+          <h3>Get More Official Questions</h3>
+
+          <div class="import-source-row" style="margin-bottom:1rem">
+            <div class="import-source-info">
+              <strong>Refresh from LSAC.org</strong>
+              <span class="muted" style="font-size:.82rem;display:block">Re-fetch the free official sample questions from LSAC's website</span>
+            </div>
+            <button class="btn-primary" onclick="fetchLSACSamples()">Fetch Now</button>
+          </div>
+          <div id="fetch-status" class="status-msg" style="margin-bottom:1rem"></div>
+
+          <div class="import-source-row" style="margin-bottom:1rem">
+            <div class="import-source-info">
+              <strong>Free Official PDFs from LSAC</strong>
+              <span class="muted" style="font-size:.82rem;display:block">Download free Disclosed Test PDFs (2022–2025) then upload below</span>
+            </div>
+            <a class="btn-accent" href="https://www.lsac.org/lsat-disclosed-tests" target="_blank" rel="noopener">Get PDFs →</a>
+          </div>
+
+          <div class="import-source-row" style="margin-bottom:1.5rem">
+            <div class="import-source-info">
+              <strong>LawHub — 4 Free Full PrepTests</strong>
+              <span class="muted" style="font-size:.82rem;display:block">PT 140, 141, 157, 158 — free, no account needed. Copy questions, use Paste below.</span>
+            </div>
+            <a class="btn-accent" href="https://app.lawhub.org" target="_blank" rel="noopener">Open LawHub →</a>
+          </div>
+
+          <hr style="border-color:var(--border);margin-bottom:1.5rem">
+
+          <div class="guide-tabs" style="margin-bottom:1rem">
+            <button class="tab-btn active" onclick="showImportTab('paste', event)">Paste Text</button>
+            <button class="tab-btn" onclick="showImportTab('pdf', event)">Upload PDF</button>
+          </div>
+
+          <div id="import-tab-paste">
+            <div class="form-row" style="margin-bottom:.75rem">
+              <div class="form-group">
+                <label>Section</label>
+                <select id="paste-section"><option value="LR">LR</option><option value="RC">RC</option></select>
+              </div>
+              <div class="form-group">
+                <label>Source Label</label>
+                <input type="text" id="paste-source" placeholder="PrepTest 140">
+              </div>
+            </div>
+            <div class="form-group">
+              <textarea id="paste-text" rows="10" placeholder="Paste questions here. The parser looks for numbered questions (1. 2. 3.) with choices (A) (B) (C) (D) (E)."></textarea>
+            </div>
+            <button class="btn-primary" onclick="parsePaste()">Parse Questions</button>
+            <div id="paste-status" class="status-msg"></div>
+          </div>
+
+          <div id="import-tab-pdf" class="hidden">
+            <div class="form-group">
+              <label>PrepTest PDF</label>
+              <input type="file" id="pdf-file" accept=".pdf" class="file-input">
+            </div>
+            <button class="btn-primary" onclick="importPDF()">Parse PDF</button>
+            <div id="import-status" class="status-msg"></div>
+          </div>
+        </div>
+
+        <div id="import-review" class="hidden" style="margin-top:1rem">
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Review Parsed Questions (<span id="parsed-count">0</span>)</h3>
+              <div style="display:flex;gap:.5rem">
+                <button class="btn-primary" onclick="saveImported()">Save All</button>
+                <button class="btn-secondary" onclick="clearImport()">Clear</button>
+              </div>
+            </div>
+            <p class="muted">Set the question type and correct answer for each, then save.</p>
+            <div id="import-list"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

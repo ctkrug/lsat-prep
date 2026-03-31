@@ -1,0 +1,8 @@
+[project]
+name = "lsat-pdf-parser"
+version = "1.0.0"
+description = "LSAT PrepTest PDF parser"
+requires-python = ">=3.9"
+dependencies = [
+    "pdfplumber>=0.10.0",
+]
