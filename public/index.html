@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LSAT Prep</title>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply saved theme before paint to avoid flash
+    (function() {
+      const t = localStorage.getItem('theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
 <body>
 
@@ -17,6 +24,7 @@
       <button class="nav-btn" data-view="guide">Study Guide</button>
     </div>
     <button class="nav-manage-btn" data-view="manage" title="Manage question bank">⚙</button>
+    <button class="theme-toggle" id="theme-toggle" title="Toggle light/dark mode">☀️</button>
   </nav>
 
   <!-- ── DASHBOARD ── -->

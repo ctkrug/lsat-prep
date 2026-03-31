@@ -883,3 +883,28 @@ function clearImport() {
 }
 
 document.addEventListener('DOMContentLoaded', boot);
+
+// ── Theme toggle ──────────────────────────────────────────────
+(function() {
+  const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+    btn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  }
+
+  // Set initial icon
+  applyTheme(currentTheme());
+
+  btn.addEventListener('click', () => {
+    applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+  });
+})();
